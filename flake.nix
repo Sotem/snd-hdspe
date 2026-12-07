@@ -24,6 +24,7 @@
 			stdenv,
 			kernel,
 			pahole,
+			kmod,
 		}:
 		stdenv.mkDerivation {
 			pname = "snd-hdspe";
@@ -31,7 +32,7 @@
 
 			src = self;
 
-			nativeBuildInputs = [ pahole ] ++ kernel.moduleBuildDependencies;
+			nativeBuildInputs = [ pahole kmod ] ++ kernel.moduleBuildDependencies;
 
 			hardeningDisable = [ "all" ];
 
@@ -42,7 +43,7 @@
 			installTargets = [ "modules_install" ];
 			installFlags = [
 				"-C" "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
-				"M=$(CURDIR)"
+				"M=$(PWD)"
 				"INSTALL_MOD_PATH=${placeholder "out"}"
 				"INSTALL_MOD_DIR=extra"
 			] ++ kernel.commonMakeFlags;
@@ -62,6 +63,7 @@
 
 		packages.${system}.default = pkgs.linuxPackages.callPackage snd-hdspe {
 			pahole = pkgs.pahole;
+			kmod = pkgs.kmod;
 		};
 
 		nixosModules.default = { config, lib, pkgs, ... }: {
@@ -72,6 +74,7 @@
 				boot.extraModulePackages = [
 					(config.boot.kernelPackages.callPackage snd-hdspe {
 						pahole = pkgs.pahole;
+						kmod = pkgs.kmod;
 					})
 				];
 
