@@ -23,12 +23,15 @@
 			lib,
 			stdenv,
 			kernel,
+			pahole,
 		}:
 		stdenv.mkDerivation {
 			pname = "snd-hdspe";
 			inherit version;
 
 			src = self;
+
+			nativeBuildInputs = [ pahole ];
 
 			hardeningDisable = [ "all" ];
 
@@ -51,15 +54,19 @@
 		};
 	in {
 
-		packages.${system}.default = pkgs.linuxPackages.callPackage snd-hdspe {};
+		packages.${system}.default = pkgs.linuxPackages.callPackage snd-hdspe {
+			pahole = pkgs.pahole;
+		};
 
-		nixosModules.default = { config, lib, ... }: {
+		nixosModules.default = { config, lib, pkgs, ... }: {
 			
 			options.snd-hdspe.enable = lib.mkEnableOption "RME HDSPe snd-hdspe driver";
 
 			config = lib.mkIf config.snd-hdspe.enable {
 				boot.extraModulePackages = [
-					(config.boot.kernelPackages.callPackage snd-hdspe {})
+					(config.boot.kernelPackages.callPackage snd-hdspe {
+						pahole = pkgs.pahole;
+					})
 				];
 
 				# The snd-hdspe driver conflicts with snd_hdspm drivers.
