@@ -31,18 +31,24 @@
 
 			src = self;
 
-			nativeBuildInputs = [ pahole ];
+			nativeBuildInputs = [ pahole ] ++ kernel.moduleBuildDependencies;
 
 			hardeningDisable = [ "all" ];
 
 			makeFlags = [
 				"KDIR=${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
-			];
+			] ++ kernel.commonMakeFlags;
 
-			installPhase = ''
-				runHook preInstall
-				install -D snd-hdspe.ko $out/lib/modules/${kernel.modDirVersion}/extra/snd-hdspe.ko
-				runHook postInstall
+			installTargets = [ "modules_install" ];
+			installFlags = [
+				"-C" "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+				"M=$(CURDIR)"
+				"INSTALL_MOD_PATH=${placeholder "out"}"
+				"INSTALL_MOD_DIR=extra"
+			] ++ kernel.commonMakeFlags;
+
+			postInstall = ''
+				rm -f "$out/lib/modules/${kernel.modDirVersion}"/modules.*
 			'';
 
 			meta = with lib; {
