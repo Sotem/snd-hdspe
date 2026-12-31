@@ -4,9 +4,10 @@
 
 	outputs = { self, nixpkgs }: 
 	let
-		lib = nixpkgs.lib;
-		systems = [ "x86_64-linux" "aarch64-linux"];
-    forAllSystems = lib.genAttrs systems;
+		inherit (nixpkgs) lib;
+		testedSystems = [ "x86_64-linux" ];
+		linuxSystems = lib.filter (lib.hasSuffix "-linux") lib.systems.flakeExposed;
+    forAllSystems = lib.genAttrs linuxSystems;
 
     packages = forAllSystems(system:
       let pkgs = nixpkgs.legacyPackages.${system};
@@ -32,13 +33,8 @@
 			kernel,
 			kmod,
 		}:
-
-		let
-			warnings =
-				lib.optional (!stdenv.hostPlatform.isx86_64)
-					"This module has not been tested on ${stdenv.hostPlatform.system}";
-		in
-		lib.showWarnings warnings (stdenv.mkDerivation {
+		lib.warnIf (!lib.any (x: x == stdenv.hostPlatform.system) testedSystems) "This module has not been tested on '${stdenv.hostPlatform.system}'."
+    (stdenv.mkDerivation {
 			pname = "snd-hdspe";
 			inherit version;
 
@@ -75,7 +71,7 @@
 
 		inherit packages;
 
-		nixosModules.default = { config, lib, pkgs, ... }: {
+		nixosModules.default = { config, lib, ... }: {
 			
 			options.snd-hdspe.enable = lib.mkEnableOption "RME HDSPe snd-hdspe driver";
 
