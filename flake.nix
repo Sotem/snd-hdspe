@@ -11,10 +11,7 @@
     packages = forAllSystems(system:
       let pkgs = nixpkgs.legacyPackages.${system};
       in {
-        default = pkgs.linuxPackages.callPackage snd-hdspe {
-          pahole = pkgs.pahole;
-          kmod = pkgs.kmod;
-        };
+        default = pkgs.linuxPackages.callPackage snd-hdspe { };
       }
     );
 
@@ -33,7 +30,6 @@
 			lib,
 			stdenv,
 			kernel,
-			pahole,
 			kmod,
 		}:
 
@@ -48,7 +44,7 @@
 
 			src = self;
 
-			nativeBuildInputs = [ pahole kmod ] ++ kernel.moduleBuildDependencies;
+			nativeBuildInputs = [ kmod ] ++ kernel.moduleBuildDependencies;
 
 			hardeningDisable = [ "all" ];
 
@@ -85,10 +81,7 @@
 
 			config = lib.mkIf config.snd-hdspe.enable {
 				boot.extraModulePackages = [
-					(config.boot.kernelPackages.callPackage snd-hdspe {
-						pahole = pkgs.pahole;
-						kmod = pkgs.kmod;
-					})
+					(config.boot.kernelPackages.callPackage snd-hdspe { })
 				];
 
 				# The snd-hdspe driver conflicts with snd_hdspm drivers.
