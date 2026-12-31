@@ -4,9 +4,19 @@
 
 	outputs = { self, nixpkgs }: 
 	let
-		system = "x86_64-linux";
-		pkgs = nixpkgs.legacyPackages.${system};
-		lib = pkgs.lib;
+		lib = nixpkgs.lib;
+		systems = [ "x86_64-linux" "aarch64-linux"];
+    forAllSystems = lib.genAttrs systems;
+
+    packages = forAllSystems(system:
+      let pkgs = nixpkgs.legacyPackages.${system};
+      in {
+        default = pkgs.linuxPackages.callPackage snd-hdspe {
+          pahole = pkgs.pahole;
+          kmod = pkgs.kmod;
+        };
+      }
+    );
 
 		# Extract PACKAGE_VERSION from Makefile
 		version =
@@ -61,10 +71,7 @@
 		};
 	in {
 
-		packages.${system}.default = pkgs.linuxPackages.callPackage snd-hdspe {
-			pahole = pkgs.pahole;
-			kmod = pkgs.kmod;
-		};
+		inherit packages;
 
 		nixosModules.default = { config, lib, pkgs, ... }: {
 			
