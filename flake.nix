@@ -46,6 +46,8 @@
 
 			makeFlags = [
 				"KDIR=${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+				"GIT_HASH=${self.shortRev or self.dirtyShortRev or "unknown"}"
+				"GIT_DESCRIBE=${version}"
 			] ++ kernel.commonMakeFlags;
 
 			installTargets = [ "modules_install" ];
