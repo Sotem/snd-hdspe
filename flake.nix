@@ -36,7 +36,13 @@
 			pahole,
 			kmod,
 		}:
-		stdenv.mkDerivation {
+
+		let
+			warnings =
+				lib.optional (!stdenv.hostPlatform.isx86_64)
+					"This module has not been tested on ${stdenv.hostPlatform.system}";
+		in
+		lib.showWarnings warnings (stdenv.mkDerivation {
 			pname = "snd-hdspe";
 			inherit version;
 
@@ -68,7 +74,7 @@
 				license = licenses.gpl2;
 				platforms = platforms.linux;
 			};              
-		};
+		});
 	in {
 
 		inherit packages;
