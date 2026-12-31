@@ -65,7 +65,7 @@
 			meta = with lib; {
 				description = "ALSA driver for RME HDSPe MADI/AES/RayDAT/AIO/AIO Pro cards";
 				homepage = "https://github.com/Schroedingers-Cat/snd-hdspe";
-				license = licenses.gpl2;
+				license = licenses.gpl2Plus;
 				platforms = platforms.linux;
 			};              
 		});
